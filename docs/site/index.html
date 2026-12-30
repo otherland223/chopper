@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chopper: a context doctor for Claude Code sessions</title>
+<meta name="description" content="See what fills the context of a Claude Code session, and cut out what went wrong.">
+<meta property="og:title" content="Chopper: a context doctor for Claude Code sessions">
+<meta property="og:description" content="See what fills the context, and cut out what went wrong.">
+<meta property="og:image" content="https://otherland223.github.io/chopper/img/share.png">
+<meta property="og:url" content="https://otherland223.github.io/chopper/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<style>
+:root { color-scheme: light dark; --bg:#f3f7f4; --panel:#e2ece7; --ink:#14302a; --quiet:#4c625b; --cut:#c23a1c; --cut-ink:#fff; --you:#c98500; --claude:#2a78d6; --output:#1a9a6c; }
+@media (prefers-color-scheme: dark) { :root { --bg:#101a17; --panel:#18271f; --ink:#e4efe9; --quiet:#a3b8af; --cut:#ff7a5c; --cut-ink:#2a0d05; --claude:#3987e5; --output:#199e70; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.55 system-ui, sans-serif; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 40px); }
+header { display: flex; align-items: center; gap: 12px; padding-top: 26px; font-weight: 700; font-size: 20px; }
+header a { margin-left: auto; font-weight: 600; font-size: 16px; }
+h1 { font-size: clamp(36px, 6.4vw, 70px); line-height: 1.03; letter-spacing: -.035em; margin: clamp(30px, 6vw, 60px) 0 14px; max-width: 15ch; text-wrap: balance; }
+h2 { font-size: clamp(26px, 3.4vw, 38px); line-height: 1.12; letter-spacing: -.025em; margin: 0 0 12px; text-wrap: balance; }
+p { margin: 0 0 14px; max-width: 62ch; }
+a { color: inherit; text-underline-offset: 4px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.lead { font-size: clamp(18px, 2vw, 22px); color: var(--quiet); }
+.toy { margin: 34px 0 0; }
+.strip { display: flex; gap: 4px; padding-top: 34px; }
+.strip button { height: 170px; min-width: 22px; flex-basis: 0; padding: 0; border: 0; background: none; cursor: pointer; display: flex; flex-direction: column; gap: 2px; border-radius: 6px; overflow: hidden; transition: transform .2s ease-out; }
+.strip button:hover { transform: translateY(-6px); }
+.strip button[aria-pressed=true] { transform: translateY(-30px) rotate(1.2deg); }
+.strip i { display: block; width: 100%; }
+.strip button[aria-pressed=true] i { background-image: repeating-linear-gradient(135deg, transparent 0 6px, var(--bg) 6px 9px); }
+.a { background-color: var(--claude); } .o { background-color: var(--output); flex: 1; } .y { background-color: var(--you); height: 12px; }
+.said { min-height: 3.2em; margin: 16px 0 0; font-weight: 600; }
+.said s { text-decoration-color: var(--cut); text-decoration-thickness: 2px; }
+.said span { display: block; font-weight: 400; color: var(--quiet); }
+.go { display: inline-block; background: var(--cut); color: var(--cut-ink); text-decoration: none; font-weight: 700; padding: 12px 22px; border-radius: 8px; margin-top: 12px; }
+section { padding: clamp(46px, 7vw, 86px) 0; }
+section.band { background: var(--panel); margin-top: clamp(46px, 7vw, 80px); }
+figure { margin: 26px 0 0; } figure img { display: block; width: 100%; height: auto; border-radius: 10px; }
+figcaption { font-size: 15px; color: var(--quiet); margin-top: 10px; text-align: center; }
+.talk { display: grid; gap: 12px; margin-top: 24px; max-width: 760px; }
+.talk p { margin: 0; padding: 12px 16px; border-radius: 12px; background: var(--panel); max-width: 88%; }
+.talk .me { justify-self: end; background: var(--ink); color: var(--bg); }
+pre { background: var(--panel); padding: 16px 18px; border-radius: 10px; overflow-x: auto; font: 15px/1.6 ui-monospace, monospace; margin: 0 0 16px; }
+code { font: .92em ui-monospace, monospace; }
+#limits { padding-top: 0; } #limits li { margin-bottom: 8px; max-width: 64ch; } #limits ul { padding-left: 20px; }
+footer { padding: 26px 0 50px; font-size: 16px; display: flex; flex-wrap: wrap; gap: 8px 24px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="wrap"><img src="img/logo.svg" alt="" width="44" height="44"> Chopper <a href="https://github.com/otherland223/chopper">Code on GitHub</a></header>
+<main>
+<div class="wrap">
+<h1>Cut the wrong turn out of the context</h1>
+<p class="lead">A context doctor for Claude Code sessions. It shows what Claude still reads, and writes a copy of the session without what went wrong.</p>
+<div class="toy">
+  <div class="strip" id="strip" role="group" aria-label="An invented session with six turns. Press a turn to cut it."></div>
+  <p class="said" id="said" aria-live="polite">Each block is one turn. The wider, the more it fills. Press the ones about GraphQL.</p>
+</div>
+<a class="go" href="#try">Try it with your sessions</a>
+</div>
+<section class="band"><div class="wrap">
+  <h2>The original stays as it is</h2>
+  <p>Everything else that Claude still reads is copied word for word. The copy goes on with <code>claude --resume</code>. You can also cut only the tool output of a turn and keep the answer.</p>
+  <figure><picture><source media="(prefers-color-scheme: dark)" srcset="img/view-dark.png"><img src="img/view.png" width="2560" height="1600" alt="The view of Chopper: sessions on the left, one session as a strip of turns on the right. Two turns are lifted out, 70 thousand of 107 thousand tokens."></picture>
+  <figcaption>The real program with invented sessions.</figcaption></figure>
+</div></section>
+<section><div class="wrap">
+  <h2>Or let Claude find it</h2>
+  <p>With the skill, Claude proposes the turns, because it knows what went wrong. You decide, and Chopper cuts.</p>
+  <div class="talk" role="group" aria-label="Example of a talk, invented and shortened">
+    <p class="me">/chopper the GraphQL idea led nowhere</p>
+    <p>I would leave out turns 3 and 4, about 70k of 107k tokens. Turn 5 still says that the GraphQL files were removed. Shall I write the copy?</p>
+    <p class="me">Yes</p>
+    <p>Done. Type <code>/resume 0e9c9a82…</code> to go on in the copy.</p>
+  </div>
+</div></section>
+<section id="try" style="padding-top:0"><div class="wrap">
+  <h2>Try it</h2>
+  <p>You need Go 1.26 or newer. The first line installs Chopper, the second opens the view.</p>
+  <pre tabindex="0">go install github.com/otherland223/chopper@latest
+~/go/bin/chopper</pre>
+  <p><a href="https://github.com/otherland223/chopper#try-it">Try it with invented sessions, or add the skill</a></p>
+</div></section>
+<section id="limits"><div class="wrap">
+  <h2>What to know before</h2>
+  <ul>
+    <li>The file format of Claude Code is internal and can change with each version. Chopper was tried with 2.1.358, on Linux only.</li>
+    <li>Claude loses its hidden thinking after the first cut. The answers stay.</li>
+    <li>Files that Claude changed in a cut turn stay changed.</li>
+    <li>If the wrong turn is the newest one, <code>/rewind</code> in Claude Code is simpler.</li>
+  </ul>
+  <footer><a href="https://github.com/otherland223/chopper#readme">README</a><a href="requirements/index.html">Requirements</a><a href="https://github.com/otherland223/chopper/blob/main/LICENSE">MIT licence</a></footer>
+</div></section>
+</main>
+<script>
+const turns = [['Add a discount code field', 9], ['Fix the total with two tax rates', 6], ['Maybe move everything to GraphQL?', 40], ['Then a separate GraphQL service?', 30], ['Back to the REST version', 5], ['Show when a code has expired', 7]];
+const strip = document.getElementById('strip'), said = document.getElementById('said'), cut = new Set();
+turns.forEach(([title, size], n) => {
+  const b = document.createElement('button');
+  b.style.flexGrow = size;
+  b.setAttribute('aria-label', `Turn ${n + 1}, ${size} thousand tokens: ${title}`);
+  b.setAttribute('aria-pressed', 'false');
+  for (const c of 'yao') { const i = document.createElement('i'); i.className = c; if (c === 'a') i.style.height = 150 / size + 8 + 'px'; b.append(i); }
+  b.onclick = () => {
+    cut.has(n) ? cut.delete(n) : cut.add(n);
+    b.setAttribute('aria-pressed', String(cut.has(n)));
+    const all = turns.reduce((s, t) => s + t[1], 10), left = all - [...cut].reduce((s, i) => s + turns[i][1], 0);
+    const line = document.createElement(cut.has(n) ? 's' : 'b'), sum = document.createElement('span');
+    line.textContent = title;
+    sum.textContent = cut.size === turns.length ? 'Nothing is left. Chopper would refuse this.' : `${left}k of ${all}k tokens are left.`;
+    said.replaceChildren(line, sum);
+  };
+  strip.append(b);
+});
+</script>
+</body>
+</html>

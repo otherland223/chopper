@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chopper</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<aside aria-label="Sessions">
+  <header>
+    <img src="logo.svg" alt="" width="34" height="34">
+    <h1>Chopper</h1>
+  </header>
+  <label class="sr" for="filter">Filter sessions</label>
+  <input id="filter" type="search" placeholder="Filter by title or folder" autocomplete="off">
+  <div id="sessions"><p class="quiet">Reading sessions…</p></div>
+</aside>
+<main id="main" tabindex="-1">
+  <div id="empty" class="empty">
+    <h2>Choose a session</h2>
+    <p>You see what fills its context, turn by turn. Mark what went wrong, and Chopper writes a copy without it. The original stays as it is.</p>
+  </div>
+  <article id="session" hidden>
+    <header class="top">
+      <h2 id="title"></h2>
+      <p id="facts" class="quiet"></p>
+    </header>
+    <section aria-label="Context, turn by turn">
+      <div id="strip" class="strip big"></div>
+      <ul id="legend" class="legend"></ul>
+    </section>
+    <section class="tools" aria-label="Find turns">
+      <label class="sr" for="search">Find in the turns</label>
+      <input id="search" type="search" placeholder="Find a word in the turns" autocomplete="off">
+      <button id="mark-found" hidden></button>
+      <button id="find-topics" title="Sends the start of each prompt and answer to Claude, through your own account">Group by topic with Claude</button>
+      <div id="topics" role="group" aria-label="Topics"></div>
+    </section>
+    <ol id="turns"></ol>
+  </article>
+</main>
+<footer id="bar" hidden>
+  <p id="sum" aria-live="polite"></p>
+  <button id="clear" class="plain">Clear</button>
+  <button id="cut" class="cut">Write the copy</button>
+</footer>
+<dialog id="done" aria-labelledby="done-title">
+  <h2 id="done-title">The copy is ready</h2>
+  <p id="done-text"></p>
+  <pre id="command" tabindex="0"></pre>
+  <div class="row"><button id="copy" class="cut">Copy the command</button><button id="open-copy">Look at the copy</button><button id="close" class="plain">Close</button></div>
+</dialog>
+<div id="tip" role="tooltip" hidden></div>
+<p id="error" role="alert" hidden></p>
+</body>
+</html>

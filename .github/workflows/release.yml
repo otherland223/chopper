@@ -1,0 +1,35 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+  release:
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: The tag is the version of the program
+        run: test "$GITHUB_REF_NAME" = "v$(sed -n 's/^const version = "\(.*\)"/\1/p' main.go)"
+      - name: Programs for Linux, and notes from the list of changes
+        run: |
+          for arch in amd64 arm64; do
+            CGO_ENABLED=0 GOOS=linux GOARCH=$arch go build -trimpath -ldflags=-s -o chopper .
+            tar czf "chopper-linux-$arch.tar.gz" chopper LICENSE README.md
+          done
+          sha256sum chopper-linux-*.tar.gz > SHA256SUMS
+          awk '/^## /{n++; next} n==1' CHANGELOG.md > notes.md
+          test -s notes.md
+      - run: gh release create "$GITHUB_REF_NAME" --verify-tag --title "Chopper ${GITHUB_REF_NAME#v}" --notes-file notes.md chopper-linux-*.tar.gz SHA256SUMS
+        env:
+          GH_TOKEN: ${{ github.token }}

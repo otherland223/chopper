@@ -1,0 +1,872 @@
+[DOCUMENT]
+MID: 5c0b3e7a91d44c2f8a6e10b7d4f20001
+TITLE: Chopper requirements
+VERSION: 0.1.0
+OPTIONS:
+  VIEW_STYLE: Table
+  NODE_IN_TOC: True
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: TEXT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+- TAG: NEED
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: SOURCE
+    TYPE: String
+    REQUIRED: True
+- TAG: REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATUS
+    TYPE: SingleChoice(Draft, Implemented, Rejected)
+    REQUIRED: True
+  - TITLE: PRIORITY
+    TYPE: SingleChoice(Must, Should, Could)
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: RATIONALE
+    TYPE: String
+    REQUIRED: False
+  RELATIONS:
+  - TYPE: Parent
+- TAG: CRITERION
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+- TAG: NON_REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+- TAG: DECISION
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATUS
+    TYPE: SingleChoice(Open, Decided)
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: RECOMMENDATION
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+- TAG: RISK
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: MITIGATION
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+
+[[SECTION]]
+TITLE: How to read this document
+
+[TEXT]
+STATEMENT: >>>
+NEED is what the user asked for. REQUIREMENT is what Chopper shall do. Below each one stand its acceptance criteria. A turn is one prompt with everything that followed it. The context is what Claude reads with the next request.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Needs
+
+[NEED]
+UID: N-1
+TITLE: See the sessions
+STATEMENT: >>>
+See the sessions on the computer, and what fills them, in a nice visualization.
+<<<
+SOURCE: Request for the project, 2026-12-30
+
+[NEED]
+UID: N-2
+TITLE: Clean up a context
+STATEMENT: >>>
+Take directions, topics or turns that went wrong out of a context, and keep the rest exactly, without a compaction.
+<<<
+SOURCE: Request for the project, 2026-12-30
+
+[NEED]
+UID: N-3
+TITLE: Intuitive
+STATEMENT: >>>
+The user interface is understood without instructions.
+<<<
+SOURCE: Request for the project, 2026-12-30
+
+[NEED]
+UID: N-4
+TITLE: Work with an agent
+STATEMENT: >>>
+An agent can find the wrong parts and propose them, because it knows the conversation.
+<<<
+SOURCE: Request for the project, 2026-12-30
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Seeing
+
+[REQUIREMENT]
+UID: R-SEE-1
+STATUS: Implemented
+PRIORITY: Must
+TITLE: List of sessions
+STATEMENT: >>>
+Chopper shall list all sessions of Claude Code on the computer, the newest first, each with title, folder, age and size of the context.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-1
+
+[CRITERION]
+UID: AC-SEE-1-1
+TITLE: Order
+STATEMENT: >>>
+The session that changed last stands first.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-SEE-1
+
+[CRITERION]
+UID: AC-SEE-1-2
+TITLE: Filter
+STATEMENT: >>>
+A word filters the list by title and folder.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-SEE-1
+
+[REQUIREMENT]
+UID: R-SEE-2
+STATUS: Implemented
+PRIORITY: Must
+TITLE: Turns and their size
+STATEMENT: >>>
+Chopper shall show the context of a session turn by turn, with the size of each turn and its division into kinds: prompts, answers, tool output, messages from others, summaries, and additions of Claude Code.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-1
+- TYPE: Parent
+  VALUE: N-3
+
+[CRITERION]
+UID: AC-SEE-2-1
+TITLE: Strip
+STATEMENT: >>>
+Each turn is a block. Its width is its share of the context, its colours are the kinds.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-SEE-2
+
+[CRITERION]
+UID: AC-SEE-2-2
+TITLE: Contents
+STATEMENT: >>>
+The parts of a turn can be opened and read.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-SEE-2
+
+[REQUIREMENT]
+UID: R-SEE-3
+STATUS: Implemented
+PRIORITY: Must
+TITLE: Only what Claude reads
+STATEMENT: >>>
+Chopper shall show the part of a session that Claude reads now.
+<<<
+RATIONALE: >>>
+Cutting something that is not in the context has no effect.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-1
+
+[CRITERION]
+UID: AC-SEE-3-1
+TITLE: Compaction
+STATEMENT: >>>
+Turns before the last compaction are not shown, except those that the compaction kept.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-SEE-3
+
+[CRITERION]
+UID: AC-SEE-3-2
+TITLE: Going back
+STATEMENT: >>>
+Turns that were left with /rewind are not shown.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-SEE-3
+
+[CRITERION]
+UID: AC-SEE-3-3
+TITLE: Running session
+STATEMENT: >>>
+A row that is only half written does not stop the display.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-SEE-3
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Finding
+
+[REQUIREMENT]
+UID: R-FIND-1
+STATUS: Implemented
+PRIORITY: Must
+TITLE: Find by a word
+STATEMENT: >>>
+The view shall find all turns with a word, and mark them together.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-2
+- TYPE: Parent
+  VALUE: N-3
+
+[CRITERION]
+UID: AC-FIND-1-1
+TITLE: Mark together
+STATEMENT: >>>
+One button marks all turns that were found.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-FIND-1
+
+[REQUIREMENT]
+UID: R-FIND-2
+STATUS: Implemented
+PRIORITY: Should
+TITLE: Group by topic
+STATEMENT: >>>
+On request, Chopper shall let Claude group the turns by topic, so that a topic can be marked at once.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-2
+
+[CRITERION]
+UID: AC-FIND-2-1
+TITLE: Only on request
+STATEMENT: >>>
+Nothing is sent before the button or the command is used.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-FIND-2
+
+[CRITERION]
+UID: AC-FIND-2-2
+TITLE: Checked answer
+STATEMENT: >>>
+Turns that do not exist, or that are named twice, are ignored.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-FIND-2
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Cutting
+
+[REQUIREMENT]
+UID: R-CUT-1
+STATUS: Implemented
+PRIORITY: Must
+TITLE: Cut whole turns
+STATEMENT: >>>
+Chopper shall write a copy of a session without the chosen turns. All other prompts, answers and tool output stay word for word.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-2
+
+[CRITERION]
+UID: AC-CUT-1-1
+TITLE: Resume
+STATEMENT: >>>
+Claude Code continues the copy, and Claude does not know what was cut.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-CUT-1
+
+[CRITERION]
+UID: AC-CUT-1-2
+TITLE: No remains
+STATEMENT: >>>
+No row of the copy has text of a cut turn.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-CUT-1
+
+[REQUIREMENT]
+UID: R-CUT-2
+STATUS: Implemented
+PRIORITY: Must
+TITLE: Cut only tool output
+STATEMENT: >>>
+Chopper shall be able to leave out only the output of tools in a turn, and put a short note in its place.
+<<<
+RATIONALE: >>>
+Output is most of a typical context, while the question and the answer are often still useful. Without a note the call would have no result, and the API refuses that.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-2
+
+[CRITERION]
+UID: AC-CUT-2-1
+TITLE: Short output
+STATEMENT: >>>
+Output that is shorter than the note is removed too.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-CUT-2
+
+[REQUIREMENT]
+UID: R-CUT-3
+STATUS: Implemented
+PRIORITY: Must
+TITLE: The original stays
+STATEMENT: >>>
+Chopper shall never change or delete an existing session file.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-2
+
+[CRITERION]
+UID: AC-CUT-3-1
+TITLE: Same bytes
+STATEMENT: >>>
+The original has the same bytes after a cut.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-CUT-3
+
+[CRITERION]
+UID: AC-CUT-3-2
+TITLE: Failure
+STATEMENT: >>>
+A refused cut leaves no file behind.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-CUT-3
+
+[REQUIREMENT]
+UID: R-CUT-4
+STATUS: Implemented
+PRIORITY: Must
+TITLE: Setup stays
+STATEMENT: >>>
+When a turn is cut, rows that describe the computer, the rules and the tools shall stay.
+<<<
+RATIONALE: >>>
+Claude Code sends each of them only once in a session.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-2
+
+[CRITERION]
+UID: AC-CUT-4-1
+TITLE: First turn
+STATEMENT: >>>
+After a cut of the first turn, its description of the environment is still there.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-CUT-4
+
+[REQUIREMENT]
+UID: R-CUT-5
+STATUS: Implemented
+PRIORITY: Must
+TITLE: Sessions with a compaction
+STATEMENT: >>>
+Chopper shall cut in sessions that were compacted, also turns that the compaction kept, and the summary as a whole.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-2
+
+[CRITERION]
+UID: AC-CUT-5-1
+TITLE: Kept turns
+STATEMENT: >>>
+A kept turn that was cut is also gone from the list in the compaction.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-CUT-5
+
+[REQUIREMENT]
+UID: R-CUT-6
+STATUS: Implemented
+PRIORITY: Must
+TITLE: Honest token count
+STATEMENT: >>>
+The copy shall have a token count that is lowered by what was cut before each answer.
+<<<
+RATIONALE: >>>
+Claude Code reads this count to decide when a session is full.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-2
+
+[CRITERION]
+UID: AC-CUT-6-1
+TITLE: Last answer
+STATEMENT: >>>
+The last answer names the old count minus the estimate of what was cut before it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-CUT-6
+
+[REQUIREMENT]
+UID: R-CUT-9
+STATUS: Implemented
+PRIORITY: Must
+TITLE: No invalid thinking
+STATEMENT: >>>
+The copy shall keep the thinking of Claude before the first cut and leave out the thinking after it, and Chopper shall say so.
+<<<
+RATIONALE: >>>
+Thinking is bound to everything before it. The API refuses it when something before it has changed.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-2
+
+[CRITERION]
+UID: AC-CUT-9-1
+TITLE: Before and after
+STATEMENT: >>>
+Thinking before the cut has its old signature. Thinking after the cut is gone, and the answers are still there.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-CUT-9
+
+[REQUIREMENT]
+UID: R-CUT-7
+STATUS: Implemented
+PRIORITY: Must
+TITLE: Senseless cuts are refused
+STATEMENT: >>>
+Chopper shall refuse a cut of nothing, of every turn, and of turns that do not exist.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-2
+- TYPE: Parent
+  VALUE: N-3
+
+[CRITERION]
+UID: AC-CUT-7-1
+TITLE: Reason
+STATEMENT: >>>
+The message says what is wrong.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-CUT-7
+
+[REQUIREMENT]
+UID: R-CUT-8
+STATUS: Implemented
+PRIORITY: Must
+TITLE: How to go on
+STATEMENT: >>>
+After a cut, Chopper shall give the command that continues the copy.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-3
+
+[CRITERION]
+UID: AC-CUT-8-1
+TITLE: Ready to paste
+STATEMENT: >>>
+The command works in any folder, also when the path has spaces or quotes.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-CUT-8
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Interface
+
+[REQUIREMENT]
+UID: R-UI-1
+STATUS: Implemented
+PRIORITY: Must
+TITLE: See the cut before it is made
+STATEMENT: >>>
+The view shall show the effect of a choice before the copy is written.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-3
+
+[CRITERION]
+UID: AC-UI-1-1
+TITLE: Lifted
+STATEMENT: >>>
+A marked turn is lifted out of the strip, and its title is struck through.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-UI-1
+
+[CRITERION]
+UID: AC-UI-1-2
+TITLE: Sum
+STATEMENT: >>>
+A line says how many turns and about how many tokens are left out.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-UI-1
+
+[REQUIREMENT]
+UID: R-UI-2
+STATUS: Implemented
+PRIORITY: Must
+TITLE: Usable for everybody
+STATEMENT: >>>
+The view shall work with the keyboard only, at a width of 360 pixels, and in light and dark.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-3
+
+[CRITERION]
+UID: AC-UI-2-1
+TITLE: Keyboard
+STATEMENT: >>>
+A turn can be marked with the space bar.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-UI-2
+
+[CRITERION]
+UID: AC-UI-2-2
+TITLE: Narrow
+STATEMENT: >>>
+At 360 pixels nothing scrolls to the side.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-UI-2
+
+[REQUIREMENT]
+UID: R-UI-3
+STATUS: Implemented
+PRIORITY: Must
+TITLE: Without a browser
+STATEMENT: >>>
+List, show, topics and cut shall also work as commands.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-2
+- TYPE: Parent
+  VALUE: N-4
+
+[CRITERION]
+UID: AC-UI-3-1
+TITLE: Ranges
+STATEMENT: >>>
+Turns can be given as "3,5-7".
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-UI-3
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Safety
+
+[REQUIREMENT]
+UID: R-SAFE-1
+STATUS: Implemented
+PRIORITY: Must
+TITLE: Only for this computer
+STATEMENT: >>>
+The view shall answer only on this computer, and only with the key from its address.
+<<<
+RATIONALE: >>>
+Sessions have private text and sometimes passwords.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-1
+
+[CRITERION]
+UID: AC-SAFE-1-1
+TITLE: Foreign page
+STATEMENT: >>>
+A request without the key, or with another host name, is refused.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-SAFE-1
+
+[REQUIREMENT]
+UID: R-SAFE-3
+STATUS: Implemented
+PRIORITY: Must
+TITLE: No control of the terminal
+STATEMENT: >>>
+Text from a session shall not be able to control the terminal in which Chopper prints it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-1
+
+[REQUIREMENT]
+UID: R-CUT-10
+STATUS: Implemented
+PRIORITY: Must
+TITLE: Refuse instead of guess
+STATEMENT: >>>
+Chopper shall refuse to cut a session when a row of the conversation is missing, when the last compaction has an unknown form, or when the chosen turn is no longer the one that was shown.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-2
+
+[REQUIREMENT]
+UID: R-SAFE-2
+STATUS: Implemented
+PRIORITY: Should
+TITLE: Warn about new versions
+STATEMENT: >>>
+Chopper shall warn when a session comes from a version of Claude Code that is newer than the newest one that was tried.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-2
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Working with an agent
+
+[REQUIREMENT]
+UID: R-AGENT-1
+STATUS: Implemented
+PRIORITY: Should
+TITLE: Output for programs
+STATEMENT: >>>
+List, show and cut shall be able to answer in JSON. A cut can be tried without writing a file, and "current" names the session in which the command runs.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-4
+
+[REQUIREMENT]
+UID: R-AGENT-2
+STATUS: Implemented
+PRIORITY: Should
+TITLE: An agent proposes, a person decides
+STATEMENT: >>>
+A skill shall let Claude name the turns that went wrong, with a reason for each, and cut them only after the person agreed.
+<<<
+RATIONALE: >>>
+An agent is good at finding what is off topic. The person knows what is still needed.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-4
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Planned
+
+[REQUIREMENT]
+UID: R-MORE-1
+STATUS: Draft
+PRIORITY: Could
+TITLE: Other coding agents
+STATEMENT: >>>
+Chopper shall be able to read and cut sessions of other coding agents than Claude Code.
+<<<
+RATIONALE: >>>
+Each agent has its own file format and needs its own test with a real resume.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-2
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Decisions, limits and risks
+
+[DECISION]
+UID: D-1
+STATUS: Decided
+TITLE: A view for people, a tool for an agent, or both
+STATEMENT: >>>
+Chopper can be used by a person in the browser, by an agent through commands, or by both.
+<<<
+RECOMMENDATION: >>>
+Both, with the agent first: it knows what went wrong and proposes the turns, the person agrees, and Chopper cuts. The view stays for looking and for choosing by hand.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-4
+
+[DECISION]
+UID: D-2
+STATUS: Decided
+TITLE: A copy, not a change
+STATEMENT: >>>
+A running session holds its context in memory, so a change of its file has no effect and can be overwritten.
+<<<
+RECOMMENDATION: >>>
+Always write a copy with a new ID.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-CUT-3
+
+[DECISION]
+UID: D-3
+STATUS: Decided
+TITLE: Go
+STATEMENT: >>>
+Go or Rust was possible.
+<<<
+RECOMMENDATION: >>>
+Go: one file to install, with the view inside, and only the standard library.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: N-1
+
+[NON_REQUIREMENT]
+UID: X-1
+TITLE: No restored files
+STATEMENT: >>>
+Files that Claude changed in a cut turn stay as they are.
+<<<
+
+[NON_REQUIREMENT]
+UID: X-2
+TITLE: No change of single sentences
+STATEMENT: >>>
+Chopper cuts turns and tool output. It does not rewrite text.
+<<<
+
+[RISK]
+UID: K-1
+TITLE: The file format changes
+STATEMENT: >>>
+The format of the session files is not documented. A new version of Claude Code can break a copy.
+<<<
+MITIGATION: >>>
+The original is never changed. The README names the version that was tried.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-CUT-1
+
+[RISK]
+UID: K-2
+TITLE: Later turns mention what was cut
+STATEMENT: >>>
+An answer after the cut can still talk about the topic, and Claude then sees only one half of it.
+<<<
+MITIGATION: >>>
+The search finds the word in the turns that are left.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: R-FIND-1
+
+[[/SECTION]]
