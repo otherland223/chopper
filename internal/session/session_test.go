@@ -127,7 +127,7 @@ func has(t *testing.T, text string, want bool, words ...string) {
 	}
 }
 
-// R-SEE-2
+// @relation(R-SEE-2, scope=line)
 func TestTurns(t *testing.T) {
 	s := three().load(t)
 	if len(s.Turns) != 4 || s.Turns[2].Title != "beta" || s.Turns[2].ByKind[Output] != 150 || s.Measured != 1005 {
@@ -135,7 +135,7 @@ func TestTurns(t *testing.T) {
 	}
 }
 
-// R-CUT-1, R-CUT-3
+// @relation(R-CUT-1, R-CUT-3, scope=line)
 func TestCutMiddleTurn(t *testing.T) {
 	text, again := write(t, three().load(t), Cut{Turns: []int{2}})
 	has(t, text, false, "beta", "noise", "REMINDER", "api-request-blob")
@@ -145,14 +145,14 @@ func TestCutMiddleTurn(t *testing.T) {
 	}
 }
 
-// R-CUT-4
+// @relation(R-CUT-4, scope=line)
 func TestCutFirstTurnKeepsSetup(t *testing.T) {
 	text, _ := write(t, three().load(t), Cut{Turns: []int{1}})
 	has(t, text, false, "alpha")
 	has(t, text, true, "ENV", "beta", "gamma")
 }
 
-// R-CUT-2
+// @relation(R-CUT-2, scope=line)
 func TestCutOnlyOutput(t *testing.T) {
 	text, again := write(t, three().load(t), Cut{Outputs: []int{2}})
 	has(t, text, false, "noise")
@@ -162,7 +162,7 @@ func TestCutOnlyOutput(t *testing.T) {
 	}
 }
 
-// R-CUT-2
+// @relation(R-CUT-2, scope=line)
 func TestShortOutputIsCutToo(t *testing.T) {
 	f := &file{}
 	f.prompt("alpha")
@@ -171,7 +171,7 @@ func TestShortOutputIsCutToo(t *testing.T) {
 	has(t, text, false, "pw42")
 }
 
-// R-CUT-9
+// @relation(R-CUT-9, scope=line)
 func TestThinkingAfterTheCutGoes(t *testing.T) {
 	f := &file{}
 	for _, n := range []string{"1", "2", "3"} {
@@ -188,7 +188,7 @@ func TestThinkingAfterTheCutGoes(t *testing.T) {
 	has(t, text, true, "SIGN1", "SIGN2")
 }
 
-// R-AGENT-1
+// @relation(R-AGENT-1, scope=line)
 func TestTryWritesNothing(t *testing.T) {
 	s := three().load(t)
 	r, err := s.Try(Cut{Turns: []int{2}})
@@ -198,7 +198,7 @@ func TestTryWritesNothing(t *testing.T) {
 	}
 }
 
-// R-SAFE-2
+// @relation(R-SAFE-2, scope=line)
 func TestUnknownVersionIsNamed(t *testing.T) {
 	for version, want := range map[string]bool{"2.1.9": false, Tested: false, "2.2.0": true, "10.0.0": true, "": false} {
 		s := three().load(t)
@@ -210,7 +210,7 @@ func TestUnknownVersionIsNamed(t *testing.T) {
 	}
 }
 
-// R-FIND-1
+// @relation(R-FIND-1, scope=line)
 func TestFindReadsLongText(t *testing.T) {
 	f := three()
 	f.prompt("delta")
@@ -225,7 +225,7 @@ func TestFindReadsLongText(t *testing.T) {
 	}
 }
 
-// R-CUT-6
+// @relation(R-CUT-6, scope=line)
 func TestUsageIsLowered(t *testing.T) {
 	s := three().load(t)
 	_, again := write(t, s, Cut{Turns: []int{2}})
@@ -247,7 +247,7 @@ func TestSlashCommandTitle(t *testing.T) {
 	}
 }
 
-// R-SEE-3
+// @relation(R-SEE-3, scope=line)
 func TestRewoundTurnIsNotInTheContext(t *testing.T) {
 	f := &file{}
 	f.prompt("alpha")
@@ -285,7 +285,7 @@ func compacted() *file {
 	return f
 }
 
-// R-SEE-3, R-CUT-5
+// @relation(R-SEE-3, R-CUT-5, scope=line)
 func TestCompactedSession(t *testing.T) {
 	s := compacted().load(t)
 	var titles []string
@@ -306,7 +306,7 @@ func TestCompactedSession(t *testing.T) {
 	has(t, text, true, "RULES", "new")
 }
 
-// R-CUT-3, R-CUT-7
+// @relation(R-CUT-3, R-CUT-7, scope=line)
 func TestRefused(t *testing.T) {
 	s := three().load(t)
 	for _, c := range []Cut{{}, {Turns: []int{9}}, {Turns: []int{-1}}, {Outputs: []int{9}}, {Turns: []int{1, 2, 3}}} {
@@ -319,7 +319,7 @@ func TestRefused(t *testing.T) {
 	}
 }
 
-// R-SEE-3
+// @relation(R-SEE-3, scope=line)
 func TestHalfWrittenLastRow(t *testing.T) {
 	f := three()
 	f.b.WriteString(`{"type":"user","mess`)
@@ -337,7 +337,7 @@ func TestSetKeysLeavesTheRestAlone(t *testing.T) {
 	}
 }
 
-// R-CUT-8
+// @relation(R-CUT-8, scope=line)
 func TestCommandQuotesTheFolder(t *testing.T) {
 	r := Result{ID: "x", Folder: "/work/it's here"}
 	if got := r.Command(); got != `cd '/work/it'\''s here' && claude --resume x` {
@@ -345,7 +345,7 @@ func TestCommandQuotesTheFolder(t *testing.T) {
 	}
 }
 
-// R-SEE-1
+// @relation(R-SEE-1, scope=line)
 func TestSameSessionInTwoFolders(t *testing.T) {
 	root := filepath.Join(t.TempDir(), "[b]")
 	for _, d := range []string{"one", "two"} {
@@ -360,7 +360,7 @@ func TestSameSessionInTwoFolders(t *testing.T) {
 	}
 }
 
-// R-SEE-3
+// @relation(R-SEE-3, scope=line)
 func TestUnknownRowInTheChain(t *testing.T) {
 	f := &file{}
 	f.prompt("alpha")
@@ -375,7 +375,7 @@ func TestUnknownRowInTheChain(t *testing.T) {
 	}
 }
 
-// R-CUT-10
+// @relation(R-CUT-10, scope=line)
 func TestGapIsRefused(t *testing.T) {
 	f := &file{}
 	f.prompt("alpha")
@@ -394,7 +394,7 @@ func TestGapIsRefused(t *testing.T) {
 	}
 }
 
-// R-CUT-5
+// @relation(R-CUT-5, scope=line)
 func TestWorkAfterACompactionIsItsOwnTurn(t *testing.T) {
 	f := &file{}
 	f.row("", `"type":"system","subtype":"compact_boundary","compactMetadata":{"trigger":"auto"}`)
@@ -408,7 +408,7 @@ func TestWorkAfterACompactionIsItsOwnTurn(t *testing.T) {
 	has(t, text, true, "RULES", "important output", "important result", "next")
 }
 
-// R-CUT-1
+// @relation(R-CUT-1, scope=line)
 func TestCallAndResultStayTogether(t *testing.T) {
 	f := &file{}
 	f.prompt("alpha")
@@ -421,7 +421,7 @@ func TestCallAndResultStayTogether(t *testing.T) {
 	has(t, text, true, "steer", "fine")
 }
 
-// R-CUT-2
+// @relation(R-CUT-2, scope=line)
 func TestNoSecondCopyOfOutput(t *testing.T) {
 	f := &file{}
 	f.prompt("alpha")

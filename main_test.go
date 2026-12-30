@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-// R-AGENT-2
+// @relation(R-AGENT-2, scope=line)
 func TestSkillUsesCommandsThatExist(t *testing.T) {
 	for _, m := range regexp.MustCompile("chopper ([a-z]+)[^`\n]*").FindAllStringSubmatch(skill, -1) {
 		if !strings.Contains(usage, "\n  chopper "+m[1]) {
@@ -21,14 +21,14 @@ func TestSkillUsesCommandsThatExist(t *testing.T) {
 	}
 }
 
-// R-SAFE-3
+// @relation(R-SAFE-3, scope=line)
 func TestCleanStopsTerminalCodes(t *testing.T) {
 	if got := clean("a\x1b]0;x\x07b\n\tc\u009b"); got != "a]0;xb\n\tc" {
 		t.Errorf("%q", got)
 	}
 }
 
-// R-UI-3
+// @relation(R-UI-3, scope=line)
 func TestParseNumbers(t *testing.T) {
 	got, err := parseNumbers("3, 5-7")
 	if err != nil || !reflect.DeepEqual(got, []int{3, 5, 6, 7}) {

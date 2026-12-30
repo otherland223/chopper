@@ -1,6 +1,6 @@
 package session
 
-// Requirements: R-SEE-1
+// @relation(R-SEE-1, scope=file)
 
 import (
 	"bytes"

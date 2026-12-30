@@ -52,6 +52,7 @@ ELEMENTS:
     REQUIRED: False
   RELATIONS:
   - TYPE: Parent
+  - TYPE: File
 - TAG: CRITERION
   FIELDS:
   - TITLE: UID
@@ -117,7 +118,7 @@ TITLE: How to read this document
 
 [TEXT]
 STATEMENT: >>>
-NEED is what the user asked for. REQUIREMENT is what Chopper shall do. Below each one stand its acceptance criteria. A turn is one prompt with everything that followed it. The context is what Claude reads with the next request.
+NEED is what the user asked for. REQUIREMENT is what Chopper shall do. Below each one stand its acceptance criteria. A turn is one prompt with everything that followed it. The context is what Claude reads with the next request. Code and tests name their requirements with the relation markers of StrictDoc, and the links on these pages come from them.
 <<<
 
 [[/SECTION]]

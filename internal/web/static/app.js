@@ -1,4 +1,4 @@
-// Requirements: R-SEE-1, R-SEE-2, R-FIND-1, R-FIND-2, R-UI-1, R-UI-2
+// @relation(R-SEE-1, R-SEE-2, R-FIND-1, R-FIND-2, R-UI-1, R-UI-2, scope=file)
 'use strict';
 const $ = id => document.getElementById(id);
 const token = location.hash.slice(1) || sessionStorage.getItem('chopper') || '';

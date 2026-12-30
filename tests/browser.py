@@ -19,7 +19,7 @@ def turn(page, n):
     return page.get_by_role("checkbox", name=f"Leave out turn {n}", exact=True)
 
 
-# R-SEE-1
+# @relation(R-SEE-1, scope=function)
 def test_list(page):
     first = page.locator(".entry").first
     expect(first).to_contain_text("Discount codes in the checkout")
@@ -27,7 +27,7 @@ def test_list(page):
     expect(page.locator(".entry")).to_have_count(1)
 
 
-# R-SEE-2
+# @relation(R-SEE-2, scope=function)
 def test_turns(page):
     expect(page.locator("#strip .slab")).to_have_count(7)
     wide = [s.bounding_box()["width"] for s in page.locator("#strip .slab").all()]
@@ -36,7 +36,7 @@ def test_turns(page):
     expect(page.locator(".part")).to_have_count(6)
 
 
-# R-FIND-1
+# @relation(R-FIND-1, scope=function)
 def test_find(page):
     page.get_by_role("searchbox", name="Find in the turns").fill("GraphQL")
     page.get_by_role("button", name="Mark 3 turns").click()
@@ -46,7 +46,7 @@ def test_find(page):
     expect(page.locator("#sum")).to_contain_text("Leaves out 3 turns")
 
 
-# R-UI-1
+# @relation(R-UI-1, scope=function)
 def test_choice_is_visible(page):
     expect(page.locator("#bar")).to_be_hidden()
     page.locator("#strip .slab").nth(2).click()
@@ -57,7 +57,7 @@ def test_choice_is_visible(page):
     expect(page.locator("#bar")).to_be_hidden()
 
 
-# R-UI-2
+# @relation(R-UI-2, scope=function)
 def test_keyboard_and_narrow(page):
     turn(page, 2).focus()
     page.keyboard.press("Space")
@@ -69,7 +69,7 @@ def test_keyboard_and_narrow(page):
     assert page.evaluate("document.documentElement.scrollWidth") <= 360
 
 
-# R-CUT-1, R-CUT-8
+# @relation(R-CUT-1, R-CUT-8, scope=function)
 def test_cut(page):
     turn(page, 3).check()
     page.get_by_role("button", name="Write the copy").click()

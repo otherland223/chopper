@@ -1,7 +1,7 @@
 // Package web serves the view on this computer only.
 package web
 
-// Requirements: R-SAFE-1
+// @relation(R-SAFE-1, scope=file)
 
 import (
 	"context"

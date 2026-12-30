@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// R-SAFE-1
+// @relation(R-SAFE-1, scope=line)
 func TestForeignRequestsAreRefused(t *testing.T) {
 	h := (&server{root: t.TempDir(), token: "secret", host: "127.0.0.1:1"}).handler()
 	for _, c := range []struct {
@@ -26,7 +26,7 @@ func TestForeignRequestsAreRefused(t *testing.T) {
 	}
 }
 
-// R-CUT-10
+// @relation(R-CUT-10, scope=line)
 func TestCutOfAnotherTurnIsRefused(t *testing.T) {
 	root, id := t.TempDir(), "11111111-1111-4111-8111-111111111111"
 	os.Mkdir(filepath.Join(root, "p"), 0o700)

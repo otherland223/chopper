@@ -1,6 +1,6 @@
 package session
 
-// Requirements: R-CUT-1, R-CUT-2, R-CUT-3, R-CUT-4, R-CUT-5, R-CUT-6, R-CUT-7, R-CUT-8, R-CUT-9, R-CUT-10, R-SAFE-2
+// @relation(R-CUT-1, R-CUT-2, R-CUT-3, R-CUT-4, R-CUT-5, R-CUT-6, R-CUT-7, R-CUT-8, R-CUT-9, R-CUT-10, R-SAFE-2, scope=file)
 
 import (
 	"bytes"

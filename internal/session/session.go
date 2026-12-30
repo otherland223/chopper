@@ -5,7 +5,7 @@
 // compaction are no longer part of the context, except those that the compaction names as preserved.
 package session
 
-// Requirements: R-SEE-2, R-SEE-3, R-FIND-1
+// @relation(R-SEE-2, R-SEE-3, R-FIND-1, scope=file)
 
 import (
 	"bytes"

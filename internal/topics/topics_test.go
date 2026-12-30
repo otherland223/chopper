@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// R-FIND-2
+// @relation(R-FIND-2, scope=line)
 func TestAnswerIsChecked(t *testing.T) {
 	const answer = `{"type":"result","structured_output":{"topics":[{"name":"A","turns":[1,2,99,-1]},{"name":"B","turns":[2,3]},{"name":"C","turns":[0]}]}}`
 	want := []Topic{{"A", []int{1, 2}}, {"B", []int{3}}}

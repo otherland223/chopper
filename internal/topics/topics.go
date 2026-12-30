@@ -1,7 +1,7 @@
 // Package topics asks Claude which turns of a session belong together.
 package topics
 
-// Requirements: R-FIND-2
+// @relation(R-FIND-2, scope=file)
 
 import (
 	"bytes"

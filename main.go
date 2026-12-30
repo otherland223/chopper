@@ -1,7 +1,7 @@
 // Chopper shows what fills the context of a Claude Code session and cuts parts out of a copy of it.
 package main
 
-// Requirements: R-SAFE-3, R-UI-3, R-AGENT-1, R-AGENT-2
+// @relation(R-SAFE-3, R-UI-3, R-AGENT-1, R-AGENT-2, scope=file)
 
 import (
 	"context"
