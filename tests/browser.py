@@ -19,16 +19,16 @@ def turn(page, n):
     return page.get_by_role("checkbox", name=f"Leave out turn {n}", exact=True)
 
 
-# @relation(R-SEE-1, scope=function)
 def test_list(page):
+    """@relation(R-SEE-1, scope=function)"""
     first = page.locator(".entry").first
     expect(first).to_contain_text("Discount codes in the checkout")
     page.get_by_role("searchbox", name="Filter sessions").fill("weather")
     expect(page.locator(".entry")).to_have_count(1)
 
 
-# @relation(R-SEE-2, scope=function)
 def test_turns(page):
+    """@relation(R-SEE-2, scope=function)"""
     expect(page.locator("#strip .slab")).to_have_count(7)
     wide = [s.bounding_box()["width"] for s in page.locator("#strip .slab").all()]
     assert max(wide) == wide[2], wide
@@ -36,8 +36,8 @@ def test_turns(page):
     expect(page.locator(".part")).to_have_count(6)
 
 
-# @relation(R-FIND-1, scope=function)
 def test_find(page):
+    """@relation(R-FIND-1, scope=function)"""
     page.get_by_role("searchbox", name="Find in the turns").fill("GraphQL")
     page.get_by_role("button", name="Mark 3 turns").click()
     expect(turn(page, 3)).to_be_checked()
@@ -46,8 +46,8 @@ def test_find(page):
     expect(page.locator("#sum")).to_contain_text("Leaves out 3 turns")
 
 
-# @relation(R-UI-1, scope=function)
 def test_choice_is_visible(page):
+    """@relation(R-UI-1, scope=function)"""
     expect(page.locator("#bar")).to_be_hidden()
     page.locator("#strip .slab").nth(2).click()
     expect(turn(page, 3)).to_be_checked()
@@ -57,8 +57,8 @@ def test_choice_is_visible(page):
     expect(page.locator("#bar")).to_be_hidden()
 
 
-# @relation(R-UI-2, scope=function)
 def test_keyboard_and_narrow(page):
+    """@relation(R-UI-2, scope=function)"""
     turn(page, 2).focus()
     page.keyboard.press("Space")
     expect(turn(page, 2)).to_be_checked()
@@ -69,8 +69,8 @@ def test_keyboard_and_narrow(page):
     assert page.evaluate("document.documentElement.scrollWidth") <= 360
 
 
-# @relation(R-CUT-1, R-CUT-8, scope=function)
 def test_cut(page):
+    """@relation(R-CUT-1, R-CUT-8, scope=function)"""
     turn(page, 3).check()
     page.get_by_role("button", name="Write the copy").click()
     expect(page.locator("#command")).to_contain_text("cd /home/sam/shop && claude --resume ")

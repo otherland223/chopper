@@ -4,6 +4,7 @@
 The links are the markers of StrictDoc in the source: @relation(R-..., scope=...).
 StrictDoc itself makes the pages from them, but it accepts a requirement without any link.
 """
+import ast
 import re
 import sys
 from pathlib import Path
@@ -19,6 +20,12 @@ for f in [*ROOT.glob("*.go"), *(ROOT / "internal").rglob("*"), *(ROOT / "tests")
     if f.suffix not in (".go", ".js", ".py") or f == Path(__file__).resolve():
         continue
     source, is_test = f.read_text(), f.name.endswith("_test.go") or f.parent.name == "tests"
+    if f.suffix == ".py":  # StrictDoc reads only docstrings here, and says nothing about a marker in a comment
+        nodes = [n for n in ast.walk(ast.parse(source)) if isinstance(n, (ast.Module, ast.ClassDef, ast.FunctionDef))]
+        docs = "\n".join(ast.get_docstring(n) or "" for n in nodes)
+        if source.count("@relation(") != docs.count("@relation("):
+            wrong.append(f"{f.name} has a marker outside of a docstring")
+        source = docs
     for ids in re.findall(r"@relation\(([^)]*), scope=", source):
         linked["test" if is_test else "code"].update(re.findall(ID, ids))
 for kind, ids in linked.items():
