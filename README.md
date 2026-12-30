@@ -1,8 +1,4 @@
-<div align="center">
-
-<img src="docs/img/logo.svg" width="110" alt="">
-
-# Chopper
+# <img src="docs/img/logo.svg" height="34" align="center" alt=""> Chopper
 
 **A context doctor for Claude Code sessions: see what fills the context, and cut out what went wrong.**
 
@@ -10,8 +6,6 @@
 [![Release](https://img.shields.io/github/v/release/otherland223/chopper)](https://github.com/otherland223/chopper/releases)
 [![Requirements](https://github.com/otherland223/chopper/actions/workflows/requirements.yml/badge.svg)](https://otherland223.github.io/chopper/requirements/)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
-
-</div>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/view-dark.png">
